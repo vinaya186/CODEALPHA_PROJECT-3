@@ -1,0 +1,304 @@
+#include <iostream>
+#include <iomanip>
+#include <cstring>
+
+using namespace std;
+
+#define N 9
+
+class SudokuSolver {
+private:
+    int grid[N][N];
+    int originalGrid[N][N];
+    
+    // Check if placing num at grid[row][col] is valid
+    bool isSafe(int row, int col, int num) {
+        // Check row constraint
+        for (int x = 0; x < N; x++) {
+            if (grid[row][x] == num) {
+                return false;
+            }
+        }
+        
+        // Check column constraint
+        for (int x = 0; x < N; x++) {
+            if (grid[x][col] == num) {
+                return false;
+            }
+        }
+        
+        // Check 3x3 subgrid constraint
+        int startRow = row - row % 3;
+        int startCol = col - col % 3;
+        
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (grid[i + startRow][j + startCol] == num) {
+                    return false;
+                }
+            }
+        }
+        
+        return true;
+    }
+    
+    // Find an empty cell (marked as 0)
+    bool findEmptyCell(int &row, int &col) {
+        for (row = 0; row < N; row++) {
+            for (col = 0; col < N; col++) {
+                if (grid[row][col] == 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    // Backtracking algorithm to solve Sudoku
+    bool solveSudoku() {
+        int row, col;
+        
+        // If no empty cell found, puzzle is solved
+        if (!findEmptyCell(row, col)) {
+            return true;
+        }
+        
+        // Try numbers 1 to 9
+        for (int num = 1; num <= 9; num++) {
+            if (isSafe(row, col, num)) {
+                // Place the number
+                grid[row][col] = num;
+                
+                // Recursively try to solve the rest
+                if (solveSudoku()) {
+                    return true;
+                }
+                
+                // If placing num doesn't lead to solution, backtrack
+                grid[row][col] = 0;
+            }
+        }
+        
+        // Trigger backtracking
+        return false;
+    }
+
+public:
+    SudokuSolver() {
+        memset(grid, 0, sizeof(grid));
+        memset(originalGrid, 0, sizeof(originalGrid));
+    }
+    
+    // Display the Sudoku grid
+    void displayGrid(bool showOriginal = false) {
+        int displayGrid[N][N];
+        
+        if (showOriginal) {
+            memcpy(displayGrid, originalGrid, sizeof(originalGrid));
+        } else {
+            memcpy(displayGrid, grid, sizeof(grid));
+        }
+        
+        cout << "\n╔═══════╦═══════╦═══════╗" << endl;
+        
+        for (int row = 0; row < N; row++) {
+            cout << "║ ";
+            
+            for (int col = 0; col < N; col++) {
+                if (displayGrid[row][col] == 0) {
+                    cout << ". ";
+                } else {
+                    cout << displayGrid[row][col] << " ";
+                }
+                
+                if ((col + 1) % 3 == 0) {
+                    cout << "║ ";
+                }
+            }
+            
+            cout << endl;
+            
+            if ((row + 1) % 3 == 0 && row != N - 1) {
+                cout << "╠═══════╬═══════╬═══════╣" << endl;
+            }
+        }
+        
+        cout << "╚═══════╩═══════╩═══════╝" << endl;
+    }
+    
+    // Input Sudoku puzzle
+    void inputPuzzle() {
+        cout << "\n========================================" << endl;
+        cout << "        SUDOKU PUZZLE INPUT" << endl;
+        cout << "========================================" << endl;
+        cout << "Enter the Sudoku puzzle row by row." << endl;
+        cout << "Use 0 for empty cells." << endl;
+        cout << "Enter 9 numbers (0-9) separated by spaces." << endl;
+        cout << "========================================\n" << endl;
+        
+        for (int row = 0; row < N; row++) {
+            cout << "Row " << (row + 1) << ": ";
+            
+            for (int col = 0; col < N; col++) {
+                cin >> grid[row][col];
+                
+                // Validate input
+                while (grid[row][col] < 0 || grid[row][col] > 9) {
+                    cout << "Invalid input! Enter a number between 0-9: ";
+                    cin >> grid[row][col];
+                }
+            }
+        }
+        
+        // Save original grid
+        memcpy(originalGrid, grid, sizeof(grid));
+    }
+    
+    // Load a predefined puzzle
+    void loadSamplePuzzle(int difficulty) {
+        // Easy puzzle
+        int easy[N][N] = {
+            {5, 3, 0, 0, 7, 0, 0, 0, 0},
+            {6, 0, 0, 1, 9, 5, 0, 0, 0},
+            {0, 9, 8, 0, 0, 0, 0, 6, 0},
+            {8, 0, 0, 0, 6, 0, 0, 0, 3},
+            {4, 0, 0, 8, 0, 3, 0, 0, 1},
+            {7, 0, 0, 0, 2, 0, 0, 0, 6},
+            {0, 6, 0, 0, 0, 0, 2, 8, 0},
+            {0, 0, 0, 4, 1, 9, 0, 0, 5},
+            {0, 0, 0, 0, 8, 0, 0, 7, 9}
+        };
+        
+        // Medium puzzle
+        int medium[N][N] = {
+            {0, 0, 0, 6, 0, 0, 4, 0, 0},
+            {7, 0, 0, 0, 0, 3, 6, 0, 0},
+            {0, 0, 0, 0, 9, 1, 0, 8, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 5, 0, 1, 8, 0, 0, 0, 3},
+            {0, 0, 0, 3, 0, 6, 0, 4, 5},
+            {0, 4, 0, 2, 0, 0, 0, 6, 0},
+            {9, 0, 3, 0, 0, 0, 0, 0, 0},
+            {0, 2, 0, 0, 0, 0, 1, 0, 0}
+        };
+        
+        // Hard puzzle
+        int hard[N][N] = {
+            {0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 3, 0, 8, 5},
+            {0, 0, 1, 0, 2, 0, 0, 0, 0},
+            {0, 0, 0, 5, 0, 7, 0, 0, 0},
+            {0, 0, 4, 0, 0, 0, 1, 0, 0},
+            {0, 9, 0, 0, 0, 0, 0, 0, 0},
+            {5, 0, 0, 0, 0, 0, 0, 7, 3},
+            {0, 0, 2, 0, 1, 0, 0, 0, 0},
+            {0, 0, 0, 0, 4, 0, 0, 0, 9}
+        };
+        
+        if (difficulty == 1) {
+            memcpy(grid, easy, sizeof(easy));
+        } else if (difficulty == 2) {
+            memcpy(grid, medium, sizeof(medium));
+        } else {
+            memcpy(grid, hard, sizeof(hard));
+        }
+        
+        memcpy(originalGrid, grid, sizeof(grid));
+    }
+    
+    // Validate if the initial puzzle is valid
+    bool isValidPuzzle() {
+        for (int row = 0; row < N; row++) {
+            for (int col = 0; col < N; col++) {
+                if (grid[row][col] != 0) {
+                    int temp = grid[row][col];
+                    grid[row][col] = 0;
+                    
+                    if (!isSafe(row, col, temp)) {
+                        grid[row][col] = temp;
+                        return false;
+                    }
+                    
+                    grid[row][col] = temp;
+                }
+            }
+        }
+        return true;
+    }
+    
+    // Solve the puzzle
+    bool solve() {
+        if (!isValidPuzzle()) {
+            cout << "\n[ERROR] Invalid puzzle! The initial configuration violates Sudoku rules." << endl;
+            return false;
+        }
+        
+        cout << "\n[INFO] Solving puzzle using backtracking algorithm..." << endl;
+        
+        if (solveSudoku()) {
+            return true;
+        } else {
+            cout << "\n[ERROR] No solution exists for this puzzle!" << endl;
+            return false;
+        }
+    }
+};
+
+int main() {
+    SudokuSolver solver;
+    int choice;
+    
+    cout << "\n*********************************************" << endl;
+    cout << "        SUDOKU SOLVER SYSTEM" << endl;
+    cout << "     Using Backtracking Algorithm" << endl;
+    cout << "*********************************************" << endl;
+    
+    while (true) {
+        cout << "\n========================================" << endl;
+        cout << "              MAIN MENU" << endl;
+        cout << "========================================" << endl;
+        cout << "1. Input Custom Puzzle" << endl;
+        cout << "2. Load Sample Puzzle (Easy)" << endl;
+        cout << "3. Load Sample Puzzle (Medium)" << endl;
+        cout << "4. Load Sample Puzzle (Hard)" << endl;
+        cout << "5. Exit" << endl;
+        cout << "========================================" << endl;
+        cout << "Enter your choice: ";
+        cin >> choice;
+        
+        if (choice == 5) {
+            cout << "\nThank you for using Sudoku Solver!" << endl;
+            break;
+        }
+        
+        if (choice == 1) {
+            solver.inputPuzzle();
+        } else if (choice >= 2 && choice <= 4) {
+            solver.loadSamplePuzzle(choice - 1);
+        } else {
+            cout << "\n[ERROR] Invalid choice!" << endl;
+            continue;
+        }
+        
+        cout << "\n========================================" << endl;
+        cout << "         ORIGINAL PUZZLE" << endl;
+        cout << "========================================" << endl;
+        solver.displayGrid(true);
+        
+        cout << "\nPress Enter to solve...";
+        cin.ignore();
+        cin.get();
+        
+        if (solver.solve()) {
+            cout << "\n========================================" << endl;
+            cout << "    ✓ PUZZLE SOLVED SUCCESSFULLY!" << endl;
+            cout << "========================================" << endl;
+            solver.displayGrid();
+        }
+        
+        cout << "\nPress Enter to continue...";
+        cin.get();
+    }
+    
+    return 0;
+}
